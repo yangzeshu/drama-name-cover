@@ -366,6 +366,7 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
 .pf-table tbody tr:hover td{background:#fcfcfd;}
 .pf-cell-name{font-weight:500;color:var(--text);overflow-wrap:anywhere;}
 .pf-cell-merge{vertical-align:middle;background:#fcfcfd;}
+.pf-cover-apps{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px;}
 .pf-cell-time{font-size:12px;color:var(--text-2);white-space:nowrap;}
 /* 兜底应用端：chip 高亮 + 对应剧名/剧封整行标识 */
 .pf-app.app-fb{background:var(--brand-weak);color:var(--brand);box-shadow:inset 0 0 0 1px rgba(255,46,99,.45);}
@@ -621,8 +622,8 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
 
         <div class="pf-table-wrap" data-kind="cover">
           <table class="pf-table">
-            <colgroup><col style="width:22%"><col><col style="width:92px"><col style="width:92px"><col style="width:150px"><col style="width:96px"></colgroup>
-            <thead><tr><th>关联剧名</th><th>剧封适用端</th><th>图片</th><th>海报来源</th><th>同步时间</th><th>操作</th></tr></thead>
+            <colgroup><col style="width:26%"><col><col style="width:92px"><col style="width:150px"><col style="width:96px"></colgroup>
+            <thead><tr><th>关联剧名</th><th>图片</th><th>海报来源</th><th>同步时间</th><th>操作</th></tr></thead>
             <tbody id="fit-cover-body"></tbody>
           </table>
         </div>
@@ -645,8 +646,8 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
 
         <div class="pf-table-wrap" data-kind="cover">
           <table class="pf-table">
-            <colgroup><col style="width:22%"><col><col style="width:92px"><col style="width:92px"><col style="width:150px"><col style="width:96px"></colgroup>
-            <thead><tr><th>关联剧名</th><th>剧封适用端</th><th>图片</th><th>海报来源</th><th>同步时间</th><th>操作</th></tr></thead>
+            <colgroup><col style="width:26%"><col><col style="width:92px"><col style="width:150px"><col style="width:96px"></colgroup>
+            <thead><tr><th>关联剧名</th><th>图片</th><th>海报来源</th><th>同步时间</th><th>操作</th></tr></thead>
             <tbody id="all-cover-body"></tbody>
           </table>
         </div>
@@ -707,16 +708,32 @@ const ALL_NAMES = FIT_NAMES.concat([
   {name:'紫薇甜点 短版',        apps:['ns_h5'],             syncTime:'2026-10-22 11:08:54'},
 ]);
 const FIT_COVERS = [
-  {name:'紫薇甜点',     apps:['ns_app'],          tone:0, source:'人工',    syncTime:'2026-10-28 16:28:36'},
-  {name:'紫薇甜点',     apps:['iap小程序'],        tone:1, source:'AI制作',  syncTime:'2026-10-28 16:28:36'},
-  {name:'Sweet Violet', apps:['app_iaa马甲包'],   tone:2, source:'AI制作',  syncTime:'2026-10-27 10:12:05'},
+  {name:'紫薇甜点', apps:['ns_app','ns_官网'], posters:[
+    {tone:0, source:'人工',    syncTime:'2026-10-28 16:28:36'},
+    {tone:1, source:'AI制作',  syncTime:'2026-10-28 16:28:36'},
+  ]},
+  {name:'Sweet Violet', apps:['app_iaa马甲包'], posters:[
+    {tone:2, source:'AI制作', syncTime:'2026-10-27 10:12:05'},
+  ]},
 ];
 const ALL_COVERS = FIT_COVERS.concat([
-  {name:'紫薇甜点（独家标）', apps:['ns_官网'],          tone:3, source:'人工',   syncTime:'2026-10-26 19:40:22'},
-  {name:'紫薇甜点·高清版',    apps:['iaa小程序'],        tone:4, source:'AI制作', syncTime:'2026-10-24 09:26:48'},
-  {name:'Violet Dessert',     apps:['nt_app','fs_app'],  tone:5, source:'人工',   syncTime:'2026-10-25 14:03:11'},
-  {name:'Sweet Violet Deluxe', apps:['app_iaa马甲包'],   tone:6, source:'AI制作', syncTime:'2026-10-23 20:15:37'},
-  {name:'紫色甜点·再版',      apps:['ns_h5'],            tone:2, source:'AI制作', syncTime:'2026-10-21 15:42:10'},
+  {name:'紫薇甜点（独家标）', apps:['ns_官网'], posters:[
+    {tone:3, source:'人工', syncTime:'2026-10-26 19:40:22'},
+  ]},
+  {name:'紫薇甜点·高清版', apps:['iaa小程序'], posters:[
+    {tone:4, source:'AI制作', syncTime:'2026-10-24 09:26:48'},
+  ]},
+  {name:'Violet Dessert', apps:['nt_app','fs_app'], posters:[
+    {tone:5, source:'人工',   syncTime:'2026-10-25 14:03:11'},
+    {tone:6, source:'AI制作', syncTime:'2026-10-25 14:03:11'},
+    {tone:1, source:'AI制作', syncTime:'2026-10-25 14:03:11'},
+  ]},
+  {name:'Sweet Violet Deluxe', apps:['app_iaa马甲包'], posters:[
+    {tone:6, source:'AI制作', syncTime:'2026-10-23 20:15:37'},
+  ]},
+  {name:'紫色甜点·再版', apps:['ns_h5'], posters:[
+    {tone:2, source:'AI制作', syncTime:'2026-10-21 15:42:10'},
+  ]},
 ]);
 
 /* ================= toast ================= */
@@ -744,25 +761,23 @@ function nameRowsHtml(list, part){
 function coverThumb(tone, label){
   return '<div class="pf-thumb t' + (tone % 7) + '"><span>' + label + '</span></div>';
 }
-/* 剧封：同一剧名的多张海报合并展示（关联剧名跨行），每张海报一行 */
+/* 剧封：一个剧名 = 一组适用端，可挂多张海报（关联剧名+适用端合并、跨行） */
 function coverRowsHtml(list, part){
-  const groups = [];
-  list.forEach((x, i) => {
-    let g = groups.find(y => y.name === x.name);
-    if(!g){ g = {name:x.name, items:[]}; groups.push(g); }
-    g.items.push({x:x, i:i});
-  });
-  return groups.map(g => {
-    const gFb = g.items.some(it => isFbRow(it.x.apps));
-    return g.items.map((it, pi) =>
+  return list.map((g, gi) => {
+    const gFb = isFbRow(g.apps);
+    const posters = (g.posters && g.posters.length) ? g.posters : [{tone:0, source:'人工', syncTime:'-'}];
+    return posters.map((p, pi) =>
       '<tr' + (gFb ? ' class="fb-row"' : '') + '>' +
-        (pi === 0 ? '<td class="pf-cell-name pf-cell-merge" rowspan="' + g.items.length + '">' + g.name +
-          (gFb ? '<i class="fb-tag" style="margin-left:6px;">兜底</i>' : '') + '</td>' : '') +
-        '<td>' + appChips(it.x.apps) + '</td>' +
-        '<td>' + coverThumb(it.x.tone, it.x.name) + '</td>' +
-        '<td>' + (it.x.source || '人工') + '</td>' +
-        '<td class="pf-cell-time">' + (it.x.syncTime || '-') + '</td>' +
-        '<td><button class="btn btn-outline btn-sm" data-sync-cover="' + part + ':' + it.i + '">同步</button></td>' +
+        (pi === 0
+          ? '<td class="pf-cell-name pf-cell-merge" rowspan="' + posters.length + '">' +
+              '<div>' + g.name + (gFb ? '<i class="fb-tag" style="margin-left:6px;">兜底</i>' : '') + '</div>' +
+              '<div class="pf-cover-apps">' + appChips(g.apps) + '</div>' +
+            '</td>'
+          : '') +
+        '<td>' + coverThumb(p.tone || 0, g.name) + '</td>' +
+        '<td>' + (p.source || '人工') + '</td>' +
+        '<td class="pf-cell-time">' + (p.syncTime || '-') + '</td>' +
+        '<td><button class="btn btn-outline btn-sm" data-sync-cover="' + part + ':' + gi + ':' + pi + '">同步</button></td>' +
       '</tr>'
     ).join('');
   }).join('');
@@ -836,12 +851,13 @@ syncModal.addEventListener('click', e => {
     return;
   }
   if(cb){
-    const [part, idx] = cb.getAttribute('data-sync-cover').split(':');
-    const row = (part === 'fit' ? FIT_COVERS : ALL_COVERS)[parseInt(idx)];
-    if(!row) return;
+    const [part, gi, pi] = cb.getAttribute('data-sync-cover').split(':');
+    const g = (part === 'fit' ? FIT_COVERS : ALL_COVERS)[parseInt(gi, 10)];
+    const p = g && (g.posters || [])[parseInt(pi, 10)];
+    if(!g || !p) return;
     const box = document.querySelector('#main-cover-box .pf-cover-img');
-    box.className = 'pf-cover-img t' + (row.tone % 7);
-    document.getElementById('main-cover-text').textContent = row.name;
+    box.className = 'pf-cover-img t' + ((p.tone || 0) % 7);
+    document.getElementById('main-cover-text').textContent = g.name;
     toast('已同步剧封至短剧封面');
   }
 });

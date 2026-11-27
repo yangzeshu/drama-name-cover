@@ -368,11 +368,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--brand);cursor:pointer;
 .sd-chips{display:flex;flex-wrap:wrap;gap:4px;}
 .sd-chips{display:inline-flex;flex-wrap:wrap;gap:4px;}
 .sd-chip{display:inline-flex;align-items:center;height:22px;padding:0 7px;background:var(--brand-light);color:var(--brand);border-radius:4px;font-size:12px;}
-.sd-cfg{border:1px solid var(--border-strong);border-radius:8px;padding:12px 14px;background:var(--fill-1);}
-.sd-cfg-head{font-size:12.5px;color:var(--text-2);line-height:1.8;margin-bottom:10px;overflow-wrap:anywhere;}
-.sd-cfg-body{display:flex;flex-direction:column;gap:8px;}
-.sd-gset{display:flex;align-items:flex-start;gap:8px;min-width:0;}
-.sd-gt{flex:none;font-size:11px;color:var(--text-3);background:#fff;border:1px solid var(--border-strong);border-radius:3px;padding:1px 6px;line-height:18px;margin-top:2px;white-space:nowrap;}
+.sd-sets{display:flex;flex-direction:column;gap:10px;}
+.sd-set{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--fill-1);}
+.sd-set-title{font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:8px;}
 .sd-chip-empty{font-size:12px;color:var(--text-3);}
 .sd-empty{font-size:12px;color:var(--text-3);padding:16px 12px;border:1px dashed var(--border-strong);border-radius:8px;}
 /* ---------- 列表：差异化套数 ---------- */
@@ -1281,7 +1279,7 @@ function applySceneSingle(ct, g, id){
   renderBdDiffCfg();
   toast('已按场景「' + sceneName(id) + '」填入剧名剧封套，可继续编辑');
 }
-/* 场景详情：相同配置的语言聚合展示（语言 → 剧名剧封组 → 应用端） */
+/* 场景详情（只读）：场景名称 + 剧名剧封套序号 + 关联应用组 */
 function sceneSetsOf(sc){
   if(!sc) return [];
   if(sc.groups && sc.groups.length) return sc.groups.map(g => g.name || []);
@@ -1289,24 +1287,17 @@ function sceneSetsOf(sc){
 }
 function sceneDetailHtml(sc){
   if(!sc) return '';
-  let h = '<div class="sd-name">' + sc.name + '</div>';
-  h += '<div class="sd-meta">' + (TYPE_TEXT[sc.type] || '') + (sc.desc ? ' · ' + sc.desc : '') + '</div>';
-  const langs = sc.langs || [];
   const sets = sceneSetsOf(sc);
-  if(!langs.length){
-    return h + '<div class="sd-empty">该场景暂未配置语言</div>';
-  }
-  const setHtml = sets.length
+  let h = '<div class="sd-name">' + sc.name + '</div>';
+  h += '<div class="sd-sets">' + (sets.length
     ? sets.map((apps, i) =>
-        '<div class="sd-gset"><span class="sd-gt">剧名剧封组 '+(i+1)+'</span>' +
-        '<span class="sd-chips">'+(apps.length ? apps.map(a => '<span class="sd-chip">'+a+'</span>').join('') : '<span class="sd-chip-empty">—</span>')+'</span></div>'
-      ).join('')
-    : '<span class="sd-chip-empty">该场景未配置应用端</span>';
-  /* 同一场景内各语言配置一致 → 聚合成一块；将来若出现不同配置，按配置分组各出一块 */
-  h += '<div class="sd-cfg">' +
-    '<div class="sd-cfg-head">语言（'+langs.length+'）：' + langs.join('、') + '</div>' +
-    '<div class="sd-cfg-body">' + setHtml + '</div>' +
-  '</div>';
+        '<div class="sd-set">' +
+          '<div class="sd-set-title">剧名剧封套 ' + (i + 1) + '</div>' +
+          '<div class="sd-chips">' + (apps.length
+            ? apps.map(a => '<span class="sd-chip">' + a + '</span>').join('')
+            : '<span class="sd-chip-empty">—</span>') + '</div>' +
+        '</div>').join('')
+    : '<div class="sd-empty">该场景未配置应用组</div>') + '</div>';
   return h;
 }
 function openSceneDetail(id){

@@ -214,9 +214,17 @@ select.ant-input:disabled,input.ant-input:disabled{color:var(--text-2);backgroun
 .bz-module{border:1px solid var(--border-strong);border-radius:10px;padding:16px 18px;margin-bottom:16px;background:#fafbfc;}
 .bz-module-title{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--text);display:flex;align-items:center;}
 .bz-module-title::before{content:'';width:3px;height:14px;background:var(--brand);border-radius:2px;margin-right:8px;display:inline-block;}
-.bz-src{display:flex;gap:16px;margin-bottom:14px;}
+.bz-src{display:flex;gap:16px;margin-bottom:0;}
+.bz-tip{margin-left:8px;font-size:11px;font-weight:400;color:var(--text-3);}
+.trans-table th{font-weight:600;}
+.trans-table td{vertical-align:middle;}
+.trans-name{font-weight:600;line-height:1.5;text-align:center;overflow-wrap:anywhere;}
+.trans-apps{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px;}
+.trans-sizes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.trans-thumbs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
 .bz-src-item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer;}
 .bz-src-item .poster-thumb{width:72px;height:96px;}
+.bz-src-item input{accent-color:var(--brand);}
 .bz-head{display:grid;grid-template-columns:240px 180px minmax(0,1fr);gap:10px;margin-bottom:8px;}
 .bz-head .h{font-size:12px;color:var(--text-2);font-weight:600;}
 .bz-row{display:grid;grid-template-columns:240px 180px minmax(0,1fr);gap:10px;align-items:start;margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--border);}
@@ -594,15 +602,8 @@ select.ant-input:disabled,input.ant-input:disabled{color:var(--text-2);backgroun
     <div class="modal-body">
       <!-- 模块1：原始海报 -->
       <div class="bz-module">
-        <div class="bz-module-title">原始海报</div>
+        <div class="bz-module-title"><span class="req">*</span>原始海报<span class="bz-tip">单选</span></div>
         <div class="bz-src" id="bz-src"></div>
-      </div>
-      <!-- 模块2：模型 -->
-      <div class="bz-module">
-        <div class="bz-module-title">模型</div>
-        <div class="form-item" style="margin-bottom:0;">
-          <select class="ant-input" id="bz-model" style="width:300px;"><option>Image2（Azure OpenAI）</option><option>Image1（Azure OpenAI）</option></select>
-        </div>
       </div>
       <!-- 模块3：生成要求 -->
       <div class="bz-module">
@@ -618,6 +619,26 @@ select.ant-input:disabled,input.ant-input:disabled{color:var(--text-2);backgroun
     <div class="modal-foot">
       <button class="btn btn-outline" data-close="batch-modal">取消</button>
       <button class="btn btn-primary" id="bz-submit">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 透明标题图生成弹窗 -->
+<div class="modal-mask" id="trans-modal">
+  <div class="modal" style="width:920px;max-height:calc(100vh - 64px);">
+    <div class="modal-head">
+      <div class="modal-title">透明标题图生成</div>
+      <span class="modal-close" data-close="trans-modal"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    </div>
+    <div class="modal-body">
+      <div class="table-wrap"><table class="loc-table trans-table" style="table-layout:fixed;min-width:760px;"><thead><tr>
+        <th style="width:44px;"><input type="checkbox" id="trans-checkall"></th>
+        <th style="width:340px;">关联剧名</th><th style="width:180px;">尺寸</th><th>图片</th>
+      </tr></thead><tbody id="trans-body"></tbody></table></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" data-close="trans-modal">取消</button>
+      <button class="btn btn-primary" id="trans-submit">确定</button>
     </div>
   </div>
 </div>
@@ -831,6 +852,8 @@ let posterTasks = [
      {id:'P4', file:'blablabla4', size:'3:4', name:'Rebirth 0911', cover:IAA_MINI, prods:['iaa小程序'], makeStatus:'已完成', source:'AI制作', fileSize:'2.2MB', updater:'春明', finishTime:'2026-10-06 11:20:45', syncStatus:'已同步'},
      {id:'P5', file:'blablabla5', size:'16:9', name:'Permainan Nyawa 0911', cover:APP_PLUS_NS_WEB, prods:[], makeStatus:'已完成', source:'AI制作', fileSize:'3.4MB', updater:'春明', finishTime:'2026-10-05 09:12:30', syncStatus:'已同步'},
      {id:'P6', file:'blablabla6', size:'1600:620', name:'Permainan Nyawa 0911', cover:APP_PLUS_NS_WEB, prods:[], makeStatus:'已完成', source:'AI制作', fileSize:'1.2MB', updater:'春明', finishTime:'2026-10-05 09:12:30', syncStatus:'已同步'},
+     {id:'P7', file:'blablabla7', size:'1600:620', name:'Cerita Hidupku 0911', cover:IAP_MINI, prods:[], makeStatus:'制作中', source:'AI制作', fileSize:'1.1MB', updater:'李婉', finishTime:'', syncStatus:'未同步'},
+     {id:'P8', file:'blablabla8', size:'1600:620', name:'Rebirth 0911', cover:IAA_MINI, prods:[], makeStatus:'已完成', source:'人工', fileSize:'1.0MB', updater:'春明', finishTime:'2026-10-04 10:08:52', syncStatus:'已同步'},
    ]},
   {id:'PT2', taskId:'880121', no:'N6788', name:'w测试0911', lang:'马来西亚语', urgent:'否', owner:'李婉', status:'已完成', remark:'加急批次',
    diffs:[{woId:'W20260927008', mode:'common', sceneId:1, createTime:'2026-09-27 09:30:00', creator:'春明'}],
@@ -846,6 +869,8 @@ let posterTasks = [
      {id:'P1', file:'blablabla1', size:'3:4', name:'Permainan Nyawa 0911', cover:APP_PLUS_NS_WEB, prods:['ns_app'], makeStatus:'已完成', source:'人工', fileSize:'2.0MB', updater:'李婉', finishTime:'2026-10-05 17:30:20', syncStatus:'已同步'},
      {id:'P2', file:'blablabla2', size:'3:4', name:'Cerita Hidupku 0911', cover:IAP_MINI, prods:['iap小程序'], makeStatus:'已完成', source:'AI制作', fileSize:'2.0MB', updater:'李婉', finishTime:'2026-10-05 17:30:20', syncStatus:'已同步'},
      {id:'P3', file:'blablabla3', size:'16:9', name:'Rebirth 0911', cover:IAA_MINI, prods:[], makeStatus:'已完成', source:'AI制作', fileSize:'3.0MB', updater:'李婉', finishTime:'2026-10-05 17:30:20', syncStatus:'已同步'},
+     {id:'P4', file:'blablabla4', size:'1600:620', name:'Permainan Nyawa 0911', cover:APP_PLUS_NS_WEB, prods:[], makeStatus:'已完成', source:'AI制作', fileSize:'1.4MB', updater:'李婉', finishTime:'2026-10-05 18:02:11', syncStatus:'已同步'},
+     {id:'P5', file:'blablabla5', size:'1600:620', name:'Cerita Hidupku 0911', cover:IAP_MINI, prods:[], makeStatus:'已完成', source:'人工', fileSize:'0.9MB', updater:'春明', finishTime:'2026-10-04 14:36:28', syncStatus:'未同步'},
    ]},
   {id:'PT3', taskId:'880122', no:'B0930', name:'嫡女她有备而来', lang:'英语', urgent:'否', owner:'李婉', status:'未开始', remark:'-',
    diffs:[
@@ -1410,6 +1435,7 @@ function renderPosterSection(t){
     '<div class="more-wrap"><button class="btn btn-outline btn-sm">更多工具<svg viewBox="0 0 20 20" fill="none" width="12" height="12"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="more-menu">' +
         '<div class="more-item" data-act="upload" data-title="批量替换">批量替换</div>' +
+        '<div class="more-item" data-act="transparent-title">透明标题图生成</div>' +
         '<div class="more-item" data-demo="AI海报标识擦除">AI海报标识擦除</div>' +
       '</div></div>' +
     '<select class="ant-input" id="poster-size-filter" style="width:110px;">' +
@@ -1591,8 +1617,8 @@ let bzTask = null;
 function openBatchModal(t, preset){
   bzTask = t;
   document.getElementById('bz-src').innerHTML =
-    '<label class="bz-src-item"><input type="checkbox" checked><div class="poster-thumb">🖼</div><span>剧本首个语种海报</span></label>' +
-    '<label class="bz-src-item"><input type="checkbox" checked><div class="poster-thumb">🖼</div><span>编辑源海报</span></label>';
+    '<label class="bz-src-item"><input type="radio" name="bz-src" value="剧本首个语种海报" checked><div class="poster-thumb">🖼</div><span>剧本首个语种海报</span></label>' +
+    '<label class="bz-src-item"><input type="radio" name="bz-src" value="编辑源海报"><div class="poster-thumb">🖼</div><span>编辑源海报</span></label>';
   let count, rowPreset;
   if(preset){
     count = 1;
@@ -1614,7 +1640,7 @@ function renderBzRows(t, count, preset){
   const names = (t.nameCovers||[]).map(nc => nc.name);
   const nameOpts = names.length ? names : ['blablabla1','blablabla2','blablabla3'];
   const rows = Math.max(1, count||1);
-  const sizeOpts = ['3:4','16:9','1600:620'];
+  const sizeOpts = ['3:4','16:9'];
   const coverOptsOf = name => {
     const nc = (t.nameCovers||[]).find(x => x.name === name);
     return nc ? nc.covers.map(appsText) : [];
@@ -1648,8 +1674,49 @@ function renderBzRows(t, count, preset){
   });
 }
 function submitBatchModal(){
+  const src = document.querySelector('#bz-src input[name="bz-src"]:checked');
+  if(!src){ toast('请选择原始海报', 'error'); return; }
   toast('AI本地化海报生成任务已提交');
   document.getElementById('batch-modal').classList.remove('show');
+}
+
+/* ================= 透明标题图生成 ================= */
+function transRowsData(){
+  const map = new Map();
+  posterTasks.forEach(t => {
+    (t.nameCovers || []).forEach(nc => {
+      const sizes = (t.posters || [])
+        .filter(p => p.name === nc.name && (p.size === '3:4' || p.size === '16:9'))
+        .map(p => p.size);
+      if(!sizes.length) return;
+      let row = map.get(nc.name);
+      if(!row){ row = {name: nc.name, apps: nc.nameApps || [], sizes: []}; map.set(nc.name, row); }
+      sizes.forEach(sz => { if(row.sizes.indexOf(sz) < 0) row.sizes.push(sz); });
+    });
+  });
+  /* 尺寸按 3:4 → 16:9 排序；演示数据只保留前 4 个剧名 */
+  const order = ['3:4','16:9'];
+  return Array.from(map.values()).slice(0, 4).map(r => ({name:r.name, apps:r.apps,
+    sizes:r.sizes.slice().sort((a,b)=>order.indexOf(a)-order.indexOf(b))}));
+}
+function renderTransModal(){
+  const list = transRowsData();
+  const body = document.getElementById('trans-body');
+  body.innerHTML = list.length ? list.map((r, i) =>
+    '<tr>' +
+      '<td><input type="checkbox" class="trans-check" data-i="'+i+'"></td>' +
+      '<td><div class="trans-name">'+r.name+'</div>' +
+        '<div class="trans-apps">'+appDisplayHtml(r.apps, 'tag tag-blue')+'</div></td>' +
+      '<td><div class="trans-sizes">'+r.sizes.map(sz => '<span class="tag tag-gray">'+sz+'</span>').join('')+'</div></td>' +
+      '<td><div class="trans-thumbs">'+r.sizes.map(() => '<div class="poster-thumb" style="margin:0;">🖼</div>').join('')+'</div></td>' +
+    '</tr>'
+  ).join('') : '<tr><td colspan="4"><div class="empty" style="padding:32px 0;"><div>暂无 3:4 / 16:9 海报</div></div></td></tr>';
+  const all = document.getElementById('trans-checkall');
+  if(all) all.checked = false;
+}
+function openTransTitleModal(){
+  renderTransModal();
+  document.getElementById('trans-modal').classList.add('show');
 }
 
 /* ================= 上传图片弹窗 ================= */
@@ -1796,6 +1863,7 @@ document.body.addEventListener('click', e => {
   else if(act === 'batch'){ openBatchModal(task); }
   else if(act === 'upload'){ openUploadModal(t.getAttribute('data-title') || '上传图片'); }
   else if(act === 'replace'){ showReplaceMenu(e, t.getAttribute('data-tid'), t.getAttribute('data-pid')); }
+  else if(act === 'transparent-title'){ openTransTitleModal(); }
   else if(act === 'rel-posters'){ openRelPostersModal(task); }
   else if(act === 'edit-cover'){ openEditCoverModal(t.getAttribute('data-tid'), t.getAttribute('data-pid')); }
   else if(act === 'add-poster'){
@@ -1909,6 +1977,16 @@ document.getElementById('bz-count').addEventListener('input', e => {
   if(v >= 1){ renderBzRows(bzTask, v); }
 });
 document.getElementById('bz-submit').addEventListener('click', submitBatchModal);
+document.getElementById('trans-checkall').addEventListener('change', e => {
+  document.querySelectorAll('.trans-check').forEach(c => { c.checked = e.target.checked; });
+});
+document.getElementById('trans-submit').addEventListener('click', () => {
+  const n = document.querySelectorAll('.trans-check:checked').length;
+  if(!n){ toast('请至少选择一条关联剧名', 'error'); return; }
+  document.getElementById('trans-modal').classList.remove('show');
+  toast('已提交透明标题图生成，共 ' + n + ' 条');
+});
+document.getElementById('trans-modal').addEventListener('click', e => { if(e.target === document.getElementById('trans-modal')) document.getElementById('trans-modal').classList.remove('show'); });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', ()=>document.getElementById(b.getAttribute('data-close')).classList.remove('show')));
 document.getElementById('diff-detail-modal').addEventListener('click', e => { if(e.target === document.getElementById('diff-detail-modal')) document.getElementById('diff-detail-modal').classList.remove('show'); });
 document.getElementById('rel-posters-modal').addEventListener('click', e => { if(e.target === document.getElementById('rel-posters-modal')) document.getElementById('rel-posters-modal').classList.remove('show'); });
