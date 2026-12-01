@@ -411,6 +411,20 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
 .cond-del:hover{color:var(--danger);}
 .exec-block{margin-top:18px;padding-top:16px;border-top:1px dashed var(--border-strong);}
 .cond-empty{font-size:12.5px;color:var(--text-3);padding:18px 12px;border:1px dashed var(--border-strong);border-radius:8px;text-align:center;}
+.cond-head .h .req{color:var(--danger);margin-right:2px;}
+/* 执行配置组（语言组 + 执行配置 + 兜底应用） */
+.exec-grp{border:1px solid var(--border-strong);border-radius:10px;padding:12px 14px 14px;margin-bottom:12px;background:#fff;}
+.exec-grp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.exec-grp-title{font-size:13px;font-weight:600;color:var(--text);}
+.exec-grp-title .idx{color:var(--text-3);font-weight:400;margin-left:2px;}
+.exec-grp-del{font-size:12.5px;color:var(--danger);cursor:pointer;white-space:nowrap;}
+.exec-grp-del:hover{text-decoration:underline;}
+.exec-grp-del.disabled{color:#c8cdd4;cursor:not-allowed;text-decoration:none;}
+.exec-grp.invalid{border-color:var(--danger);box-shadow:0 0 0 2px rgba(229,72,77,.06);}
+.exec-sublabel{font-size:12.5px;color:var(--text-2);margin-bottom:6px;}
+.exec-sublabel .req{color:var(--danger);margin-right:2px;}
+.exec-row2{display:flex;gap:12px;margin-top:12px;}
+.exec-row2 > .exec-cell{flex:1;min-width:0;}
 /* 多选下拉 */
 .multi .sel-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:32px;padding:3px 8px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;cursor:text;}
 .multi .sel-wrap:hover{border-color:var(--brand);}
@@ -566,7 +580,7 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
 
 <!-- 新增 / 编辑规则 -->
 <div class="modal-mask" id="rule-modal">
-  <div class="modal" style="width:960px;">
+  <div class="modal" style="width:1080px;max-height:calc(100vh - 64px);">
     <div class="modal-head">
       <div class="modal-title" id="rule-title">新增规则策略</div>
       <span class="modal-close" data-close="rule-modal"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
@@ -600,10 +614,11 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
           </div>
           <div id="cond-list"></div>
           <div class="exec-block">
-            <div class="form-item" style="margin-bottom:0;">
-              <label class="field-label"><span class="req">*</span>执行配置</label>
-              <select class="ant-input" id="rule-scene"></select>
+            <div class="cond-head" style="margin-bottom:10px;">
+              <span class="h"><span class="req">*</span>执行配置</span>
+              <button class="link-add" id="btn-add-exec">+ 添加配置组</button>
             </div>
+            <div id="exec-list"></div>
           </div>
         </div>
       </div>
@@ -631,7 +646,7 @@ const COND_DEFS = [
   {key:'product',   label:'上线产品',   opts:['NS','FS','社媒','待定','官网','小程序']},
 ];
 const defOf = k => COND_DEFS.find(d => d.key === k) || COND_DEFS[0];
-/* 执行配置枚举 = 全部差异化场景 */
+/* 执行配置枚举 = 全部差异化场景 + 不需差异化 */
 const SCENES = [
   {id:1, name:'主包/iap/iaa三套剧名剧封'},
   {id:2, name:'主包/iap/iaa小程序三套剧名剧封'},
@@ -639,20 +654,47 @@ const SCENES = [
   {id:4, name:'存量剧_iap/iaa剧名剧封差异化'},
   {id:5, name:'ns独家标剧名剧封'},
 ];
+const NO_DIFF = '不需差异化';
+const EXEC_SCENES = SCENES.map(s => s.name).concat([NO_DIFF]);
+/* 兜底应用枚举 = 具体应用端（集合型应用展开为独立应用名，不出现分组） */
+const APPS = [
+  {id:'110', name:'ns_app',        children:null},
+  {id:'111', name:'nt_app',        children:null},
+  {id:'112', name:'fs_app',        children:null},
+  {id:'120', name:'app_iaa马甲包', children:['ViviBinge','OmniDrama','EchoShort']},
+  {id:'123', name:'app_iap马甲包', children:['OrcaShort','CharmReel','IvyDrama']},
+  {id:'130', name:'iap小程序',     children:['TTAvoShort','TTViviShort','TTWingShort','TTFishDrama','TTZeroDrama','TTUniShort','TTVoltShort']},
+  {id:'131', name:'iaa小程序',     children:['TTFizzDrama','TTJellyReel','TTBoomShort','TTRichDrama','TTSparkDrama']},
+  {id:'113', name:'ns_官网',       children:null},
+  {id:'140', name:'ns_h5',         children:['ReelNivo','DramaNivo','DramaZora','ReelMira','ReelVero']},
+  {id:'141', name:'iap_h5',        children:null},
+  {id:'142', name:'iaa_h5',        children:null},
+];
+const FB_APPS = APPS.reduce((acc, a) => {
+  if(a.children && a.children.length){ a.children.forEach(c => acc.push(c)); }
+  else acc.push(a.name);
+  return acc;
+}, []);
 
 let rules = [
   {id:'AE10001', name:'主包+官网系差异化剧名剧封自动派单', ws:'剧目管理', type:'差异化剧名剧封', priority:1, on:true,
    conds:[{key:'series', vals:['B','N']}, {key:'srcLang', vals:['中文','英语']}, {key:'channel', vals:['IAP','官网']}],
-   scene:'主包/iap/iaa三套剧名剧封', updater:'春明', createTime:'2026-10-20 10:12:34', updateTime:'2026-11-01 09:30:12'},
+   execs:[{langs:['英语','繁体中文','韩语'], scene:'主包/iap/iaa三套剧名剧封', fb:'ns_app'},
+          {langs:['西班牙语','日语'], scene:'主包/iap/iaa小程序三套剧名剧封', fb:'TTViviShort'}],
+   updater:'春明', createTime:'2026-10-20 10:12:34', updateTime:'2026-11-01 09:30:12'},
   {id:'AE10002', name:'小程序系新剧差异化剧名剧封', ws:'剧目管理', type:'差异化剧名剧封', priority:2, on:true,
    conds:[{key:'channel', vals:['小程序付费','小程序免费']}, {key:'product', vals:['小程序']}, {key:'dramaType', vals:['翻译']}],
-   scene:'主包/iap/iaa小程序三套剧名剧封', updater:'李婉', createTime:'2026-10-18 15:40:08', updateTime:'2026-10-29 11:02:44'},
+   execs:[{langs:['简体中文','繁体中文','印尼语','泰语'], scene:'主包/iap/iaa小程序三套剧名剧封', fb:'TTAvoShort'}],
+   updater:'李婉', createTime:'2026-10-18 15:40:08', updateTime:'2026-10-29 11:02:44'},
   {id:'AE10003', name:'海外采买剧差异化剧名剧封', ws:'剧目管理', type:'差异化剧名剧封', priority:5, on:false,
    conds:[{key:'source', vals:['海外采买']}, {key:'kind', vals:['采买翻译剧','采买填库剧']}, {key:'langs', vals:['英语','西班牙语','阿拉伯语']}],
-   scene:'存量剧_iap/iaa剧名剧封差异化', updater:'王强', createTime:'2026-10-12 09:05:51', updateTime:'2026-10-24 16:18:03'},
+   execs:[{langs:['英语','西班牙语'], scene:'存量剧_iap/iaa剧名剧封差异化', fb:'OrcaShort'},
+          {langs:['阿拉伯语'], scene:'不需差异化', fb:'iaa_h5'}],
+   updater:'王强', createTime:'2026-10-12 09:05:51', updateTime:'2026-10-24 16:18:03'},
   {id:'AE10004', name:'全端通用差异剧名剧封（兜底）', ws:'剧目管理', type:'差异化剧名剧封', priority:9, on:true,
    conds:[{key:'product', vals:['NS','FS','官网']}],
-   scene:'全端通用剧名剧封+ns独家标', updater:'春明', createTime:'2026-10-08 13:22:16', updateTime:'2026-10-08 13:22:16'},
+   execs:[{langs:['英语','繁体中文','韩语','西班牙语','日语','印尼语','泰语','葡萄牙语','简体中文'], scene:'全端通用剧名剧封+ns独家标', fb:'ns_app'}],
+   updater:'春明', createTime:'2026-10-08 13:22:16', updateTime:'2026-10-08 13:22:16'},
 ];
 
 const filter = {id:'', name:'', ws:'', type:'', status:''};
@@ -714,12 +756,15 @@ function placePanel(anchor, panel){
   panel.style.maxHeight = h + 'px';
   panel.style.top = (useBelow ? (r.bottom + gap) : Math.max(pad, r.top - gap - h)) + 'px';
 }
-function createMulti(box, opts, values){
+function createMulti(box, opts, values, opt){
+  opt = opt || {};
   box.innerHTML = '<div class="sel-wrap"><input class="sel-input" placeholder="请选择" autocomplete="off"></div><div class="ss-panel"></div>';
   const wrap = box.querySelector('.sel-wrap');
   const input = box.querySelector('.sel-input');
   const panel = box.querySelector('.ss-panel');
   let vals = (values || []).slice();
+  const isDis = v => opt.isDisabled ? !!opt.isDisabled(v) : false;
+  const fire = () => { if(opt.onChange) opt.onChange(vals.slice()); };
   const renderTags = () => {
     wrap.querySelectorAll('.sel-tag').forEach(t => t.remove());
     wrap.insertAdjacentHTML('afterbegin', vals.map(v => '<span class="sel-tag">'+v+'<i class="sel-x" data-v="'+v+'">×</i></span>').join(''));
@@ -732,24 +777,29 @@ function createMulti(box, opts, values){
   };
   const renderPanel = () => {
     const list = filtered();
-    const allSel = list.length > 0 && list.every(o => vals.indexOf(o) >= 0);
+    const avail = list.filter(o => !isDis(o) || vals.indexOf(o) >= 0);
+    const allSel = avail.length > 0 && avail.every(o => vals.indexOf(o) >= 0);
     panel.innerHTML = '<div class="sel-all"><input type="checkbox" '+(allSel ? 'checked' : '')+'><span>全选</span></div>' +
       (list.length
-        ? list.map(o => '<div class="sel-opt'+(vals.indexOf(o) >= 0 ? ' checked' : '')+'" data-v="'+o+'"><input type="checkbox" '+(vals.indexOf(o) >= 0 ? 'checked' : '')+'><span>'+o+'</span></div>').join('')
+        ? list.map(o => {
+            const checked = vals.indexOf(o) >= 0, dis = isDis(o);
+            return '<div class="sel-opt'+(checked ? ' checked' : '')+(dis ? ' disabled' : '')+'" data-v="'+o+'"><input type="checkbox" '+(checked ? 'checked' : '')+(dis ? ' disabled' : '')+'><span>'+o+'</span></div>';
+          }).join('')
         : '<div class="sel-opt" style="color:var(--text-3);cursor:default;">无匹配项</div>');
   };
   const open = () => { renderPanel(); panel.classList.add('show'); placePanel(wrap, panel); };
   const toggle = v => {
     const i = vals.indexOf(v);
+    if(i < 0 && isDis(v)) return;   /* 已被其他配置组选中的语言不可重复选择 */
     if(i >= 0) vals.splice(i, 1); else vals.push(v);
-    renderTags(); renderPanel(); placePanel(wrap, panel);
+    renderTags(); renderPanel(); placePanel(wrap, panel); fire();
   };
   const toggleAll = () => {
-    const list = filtered();
+    const list = filtered().filter(o => !isDis(o) || vals.indexOf(o) >= 0);
     const allSel = list.length > 0 && list.every(o => vals.indexOf(o) >= 0);
     if(allSel) vals = vals.filter(v => list.indexOf(v) < 0);
     else list.forEach(o => { if(vals.indexOf(o) < 0) vals.push(o); });
-    renderTags(); renderPanel();
+    renderTags(); renderPanel(); fire();
   };
   wrap.addEventListener('click', e => {
     const x = e.target.closest('.sel-x');
@@ -773,6 +823,7 @@ function createMulti(box, opts, values){
 /* ---------- 规则弹窗 ---------- */
 let editingId = null;
 let condState = [];   /* [{key, vals, inst}] */
+let execState = [];   /* [{langs, scene, fb, inst}] */
 
 function renderConds(){
   const box = document.getElementById('cond-list');
@@ -792,6 +843,47 @@ function renderConds(){
     c.inst = createMulti(box.querySelector('.multi[data-i="'+i+'"]'), defOf(c.key).opts, c.vals || []);
   });
 }
+
+/* ---------- 执行配置组（语言组 + 执行配置 + 兜底应用） ---------- */
+function syncExecs(){
+  execState.forEach(g => { if(g.inst) g.langs = g.inst.get(); });
+}
+function renderExecs(){
+  const box = document.getElementById('exec-list');
+  box.innerHTML = execState.map((g, i) =>
+    '<div class="exec-grp" data-i="'+i+'">' +
+      '<div class="exec-grp-head">' +
+        '<div class="exec-grp-title">配置组<span class="idx">'+ (i + 1) +'</span></div>' +
+        '<span class="exec-grp-del'+(execState.length <= 1 ? ' disabled' : '')+'" data-i="'+i+'">删除</span>' +
+      '</div>' +
+      '<div><div class="exec-sublabel"><span class="req">*</span>语言组</div><div class="multi" data-i="'+i+'"></div></div>' +
+      '<div class="exec-row2">' +
+        '<div class="exec-cell">' +
+          '<div class="exec-sublabel"><span class="req">*</span>执行配置</div>' +
+          '<select class="ant-input exec-scene" data-i="'+i+'">' +
+            EXEC_SCENES.map(s => '<option'+(s === g.scene ? ' selected' : '')+'>'+s+'</option>').join('') +
+          '</select>' +
+        '</div>' +
+        '<div class="exec-cell">' +
+          '<div class="exec-sublabel"><span class="req">*</span>兜底应用</div>' +
+          '<select class="ant-input exec-fb" data-i="'+i+'">' +
+            '<option value="">请选择</option>' +
+            FB_APPS.map(a => '<option'+(a === g.fb ? ' selected' : '')+'>'+a+'</option>').join('') +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+    '</div>').join('');
+  execState.forEach((g, i) => {
+    g.inst = createMulti(box.querySelector('.multi[data-i="'+i+'"]'), LANGUAGES, g.langs || [], {
+      /* 语言组之间不能重复：被其他配置组选中的语言置灰不可选 */
+      isDisabled: v => execState.some((o, j) => j !== i && (o.langs || []).indexOf(v) >= 0),
+      onChange: vals => {
+        g.langs = vals.slice();
+        box.querySelector('.exec-grp[data-i="'+i+'"]').classList.remove('invalid');
+      }
+    });
+  });
+}
 function openRule(id){
   editingId = id || null;
   const r = id ? rules.find(x => x.id === id) : null;
@@ -803,12 +895,13 @@ function openRule(id){
   document.getElementById('rule-ws').value = r ? r.ws : '剧目管理';
   document.getElementById('rule-type').value = r ? r.type : '差异化剧名剧封';
   document.getElementById('rule-priority').value = r ? r.priority : '';
-  const sceneSel = document.getElementById('rule-scene');
-  sceneSel.innerHTML = SCENES.map(sc => '<option value="'+sc.name+'">'+sc.name+'</option>').join('');
-  sceneSel.value = (r && r.scene) ? r.scene : SCENES[0].name;
   document.getElementById('fi-priority').classList.remove('has-error');
   condState = r ? (r.conds || []).map(c => ({key:c.key, vals:(c.vals || []).slice()})) : [];
   renderConds();
+  execState = (r && r.execs && r.execs.length)
+    ? r.execs.map(g => ({langs:(g.langs || []).slice(), scene:g.scene || EXEC_SCENES[0], fb:g.fb || ''}))
+    : [{langs:[], scene:EXEC_SCENES[0], fb:''}];
+  renderExecs();
   document.getElementById('rule-modal').classList.add('show');
 }
 function closeRule(){ document.getElementById('rule-modal').classList.remove('show'); }
@@ -830,17 +923,41 @@ function saveRule(){
     return;
   }
   const conds = condState.map(c => ({key:c.key, vals:c.vals.slice()}));
+  /* 执行配置组校验：语言组必选、兜底应用必选、语言组之间不能重复 */
+  syncExecs();
+  const grpEls = document.querySelectorAll('#exec-list .exec-grp');
+  grpEls.forEach(el => el.classList.remove('invalid'));
+  for(let i = 0; i < execState.length; i++){
+    const g = execState[i], el = grpEls[i];
+    if(!(g.langs || []).length){
+      if(el) el.classList.add('invalid');
+      toast('请为「配置组' + (i + 1) + '」选择语言组', 'error');
+      return;
+    }
+    if(!g.fb){
+      if(el) el.classList.add('invalid');
+      toast('请为「配置组' + (i + 1) + '」选择兜底应用', 'error');
+      return;
+    }
+    const dup = g.langs.find(v => execState.some((o, j) => j !== i && (o.langs || []).indexOf(v) >= 0));
+    if(dup){
+      if(el) el.classList.add('invalid');
+      toast('「' + dup + '」在多个配置组的语言组中重复', 'error');
+      return;
+    }
+  }
+  const execs = execState.map(g => ({langs:g.langs.slice(), scene:g.scene, fb:g.fb}));
   if(editingId){
     const r = rules.find(x => x.id === editingId);
     Object.assign(r, {name:name, ws:document.getElementById('rule-ws').value, type:document.getElementById('rule-type').value,
-      priority:parseInt(priority, 10), conds:conds, scene:document.getElementById('rule-scene').value,
+      priority:parseInt(priority, 10), conds:conds, execs:execs,
       updater:'春明', updateTime:nowStr()});
     toast('规则已保存');
   }else{
     const n = rules.reduce((a, r) => Math.max(a, parseInt(r.id.replace(/\D/g, ''), 10) || 0), 10000) + 1;
     rules.unshift({id:'AE' + n, name:name, ws:document.getElementById('rule-ws').value,
       type:document.getElementById('rule-type').value, priority:parseInt(priority, 10), on:true, conds:conds,
-      scene:document.getElementById('rule-scene').value,
+      execs:execs,
       updater:'春明', createTime:nowStr(), updateTime:nowStr()});
     toast('规则已创建');
   }
@@ -883,6 +1000,30 @@ document.getElementById('cond-list').addEventListener('change', e => {
   condState[i].key = sel.value;
   condState[i].vals = [];
   renderConds();
+});
+/* 执行配置组 */
+document.getElementById('btn-add-exec').addEventListener('click', () => {
+  syncExecs();
+  execState.push({langs:[], scene:EXEC_SCENES[0], fb:''});
+  renderExecs();
+});
+document.getElementById('exec-list').addEventListener('click', e => {
+  const del = e.target.closest('.exec-grp-del');
+  if(!del || del.classList.contains('disabled')) return;
+  syncExecs();
+  execState.splice(parseInt(del.getAttribute('data-i'), 10), 1);
+  renderExecs();
+});
+document.getElementById('exec-list').addEventListener('change', e => {
+  const i = e.target.getAttribute('data-i');
+  if(i === null) return;
+  const idx = parseInt(i, 10);
+  if(e.target.classList.contains('exec-scene')) execState[idx].scene = e.target.value;
+  if(e.target.classList.contains('exec-fb')) execState[idx].fb = e.target.value;
+  if(e.target.classList.contains('exec-fb')){
+    const el = e.target.closest('.exec-grp');
+    if(el) el.classList.remove('invalid');
+  }
 });
 document.getElementById('ae-body').addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
