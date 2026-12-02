@@ -208,6 +208,29 @@ select.ant-input:disabled,input.ant-input:disabled{color:var(--text-2);backgroun
 .loc-table .sticky-col{position:sticky;right:0;background:#fff;z-index:1;border-left:1px solid var(--border);}
 .loc-table tbody tr:hover .sticky-col{background:#fafbfc;}
 .up-tips{font-size:12px;color:var(--text-3);line-height:1.9;margin-bottom:14px;}
+/* 批量上传 / 批量替换海报弹窗 */
+.up-tip{font-size:13px;color:var(--text-2);line-height:1.9;margin-bottom:16px;}
+.up-field{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.up-label{font-size:13px;color:var(--text-2);flex-shrink:0;width:76px;padding-left:12px;white-space:nowrap;}
+.up-field .ant-input{flex:1;min-width:0;}
+.up-drop{height:112px;border:1px dashed var(--border-2);border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:var(--text-2);background:#fbfcfd;cursor:pointer;transition:all .15s;margin-bottom:14px;}
+.up-drop:hover,.up-drop.over{border-color:var(--brand);color:var(--brand);background:var(--brand-light);}
+.up-ops{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.up-table tbody tr:last-child td{border-bottom:1px solid var(--border);}
+.up-prog{display:flex;align-items:center;gap:8px;}
+.up-bar{flex:1;height:8px;border-radius:99px;background:#eef0f3;overflow:hidden;min-width:60px;}
+.up-bar i{display:block;height:100%;width:0;background:#3ec46d;border-radius:99px;transition:width .25s linear;}
+.up-pct{width:40px;flex-shrink:0;font-size:12.5px;color:var(--text-2);text-align:right;}
+.up-rep{margin-top:18px;}
+.up-rep-head{display:flex;background:#f7f8fa;font-size:13px;color:var(--text-2);border-radius:8px 8px 0 0;}
+.up-rep-head > span{padding:10px 12px;}
+.up-rep-head > span:first-child{width:200px;flex-shrink:0;}
+.up-rep-head > span:last-child{flex:1;}
+.up-rep-row{display:flex;align-items:center;border-bottom:1px solid var(--border);}
+.up-rep-row .fn{width:200px;flex-shrink:0;padding:12px;font-size:13px;color:var(--text-2);word-break:break-all;}
+.up-rep-row .tg{flex:1;min-width:0;padding:10px 12px 10px 0;}
+.up-rep-row .tg .ant-input{width:100%;}
 .btn-dashed{width:100%;border:1px dashed #d9d9d9;border-radius:8px;padding:8px 0;font-size:13px;color:var(--text-2);background:#fff;transition:all .15s;margin-top:2px;cursor:pointer;}
 .btn-dashed:hover{border-color:var(--brand);color:var(--brand);}
 /* AI本地化海报生成弹窗 */
@@ -563,26 +586,32 @@ select.ant-input:disabled,input.ant-input:disabled{color:var(--text-2);backgroun
   </div>
 </div>
 
-<!-- 上传图片弹窗（新增上传/批量替换） -->
+<!-- 批量上传 / 批量替换海报弹窗 -->
 <div class="modal-mask" id="upload-modal">
-  <div class="modal" style="width:760px;">
+  <div class="modal" style="width:760px;max-height:calc(100vh - 64px);">
     <div class="modal-head">
-      <div class="modal-title" id="up-title">批量替换</div>
+      <div class="modal-title" id="up-title">批量上传海报</div>
       <span class="modal-close" data-close="upload-modal"><svg viewBox="0 0 20 20" fill="none" width="20" height="20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
     </div>
     <div class="modal-body">
-      <div class="up-tips">
-        <div>支持批量上传文件，最多支持同时上传 100 个图片</div>
-        <div>上传文件格式：.jpg/png/jpeg</div>
-        <div>图片文件统一命名要求：应用端/宽比高，eg：ns_app/3比4.png。该张剧封会读取名称中的应用端上传至列表中</div>
-        <div>关闭弹窗和页面不影响上传进度</div>
+      <div class="up-tip">文件名可使用尺寸命名，如 3比4.png，支持 3比4、16比9、1600比620 三种尺寸及 PNG、JPG、JPEG；按尺寸命名时请先选择关联剧名，上传的图片会替换该剧名下同尺寸的海报。</div>
+      <div class="up-field">
+        <label class="up-label">关联剧名</label>
+        <select class="ant-input" id="up-name"></select>
       </div>
-      <div class="form-item"><button class="btn btn-primary btn-sm" id="up-add">上传图片</button></div>
+      <div class="up-drop" id="up-drop">拖拽图片到这里上传</div>
+      <div class="up-ops">
+        <button class="btn btn-primary" id="up-pick">选择本地图片</button>
+      </div>
       <div class="table-wrap" style="border-radius:8px;">
-        <table class="loc-table" style="min-width:520px;">
-          <thead><tr><th>文件名</th><th style="width:120px;">大小</th><th style="width:110px;">上传状态</th><th style="width:80px;">操作</th></tr></thead>
+        <table class="loc-table up-table" style="min-width:520px;">
+          <thead><tr><th>文件名</th><th style="width:110px;">大小</th><th style="width:200px;">上传状态</th><th style="width:80px;">操作</th></tr></thead>
           <tbody id="up-tbody"></tbody>
         </table>
+      </div>
+      <div class="up-rep" id="up-rep" style="display:none;">
+        <div class="up-rep-head"><span>上传图片</span><span>替换目标（关联剧名 / 尺寸）</span></div>
+        <div id="up-rep-list"></div>
       </div>
     </div>
     <div class="modal-foot">
@@ -1352,7 +1381,7 @@ function posterCells(poster, tid, name, cover, viewOnly){
     if(viewOnly){
       return '<td></td><td></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>';
     }
-    let ops = '<span class="op-link" data-act="upload" data-title="上传">上传</span>' +
+    let ops = '<span class="op-link" data-act="upload" data-title="上传" data-id="'+tid+'">上传</span>' +
       '<span class="op-link" data-act="aigen" data-tid="'+tid+'" data-name="'+nameEnc+'" data-cover="'+coverJson+'">AI生成</span>';
     if(isNewEmpty) ops += '<span class="op-link danger" data-act="delposter" data-tid="'+tid+'" data-pid="'+poster.id+'">删除</span>';
     return '<td></td><td></td>' +
@@ -1429,12 +1458,12 @@ function renderPosterSection(t){
     remarkHtml(t) +
     '<div class="loc-list-head"><span class="loc-list-title"><span class="bar"></span>海报列表</span></div>' +
     '<div class="ops-row">' +
-    '<button class="btn btn-primary btn-sm" data-act="upload" data-title="批量上传">批量上传</button>' +
+    '<button class="btn btn-primary btn-sm" data-act="upload" data-title="批量上传" data-id="'+t.id+'">批量上传</button>' +
     '<button class="btn btn-primary btn-sm" data-act="batch" data-id="'+t.id+'">批量AI生成</button>' +
     '<button class="btn btn-primary btn-sm" data-demo="下载">下载</button>' +
     '<div class="more-wrap"><button class="btn btn-outline btn-sm">更多工具<svg viewBox="0 0 20 20" fill="none" width="12" height="12"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '<div class="more-menu">' +
-        '<div class="more-item" data-act="upload" data-title="批量替换">批量替换</div>' +
+        '<div class="more-item" data-act="upload" data-title="批量替换" data-id="'+t.id+'">批量替换</div>' +
         '<div class="more-item" data-act="transparent-title">透明标题图生成</div>' +
         '<div class="more-item" data-demo="AI海报标识擦除">AI海报标识擦除</div>' +
       '</div></div>' +
@@ -1719,38 +1748,100 @@ function openTransTitleModal(){
   document.getElementById('trans-modal').classList.add('show');
 }
 
-/* ================= 上传图片弹窗 ================= */
-let upFiles = [];
-function openUploadModal(title){
+/* ================= 批量上传 / 批量替换弹窗 ================= */
+let upFiles = [];       /* [{name, size, dim, progress, done}] */
+let upMode = 'upload';  /* upload 批量上传 | replace 批量替换 */
+let upTask = null;
+/* 演示用本地图片（点击「选择本地图片」/拖拽区即模拟选择这一批文件） */
+const DEMO_UP_FILES = [
+  {name:'3比4.png',      size:'7.43K', dim:'3:4'},
+  {name:'16比9.jpg',     size:'1.50M', dim:'16:9'},
+  {name:'1600比620.png', size:'2.10M', dim:'1600:620'},
+];
+function openUploadModal(title, mode, task){
+  upMode = mode || 'upload';
+  upTask = task || null;
   upFiles = [];
-  document.getElementById('up-title').textContent = title || '上传图片';
+  document.getElementById('up-title').textContent = title || '批量上传海报';
+  document.getElementById('up-rep').style.display = upMode === 'replace' ? '' : 'none';
+  const sel = document.getElementById('up-name');
+  const ncs = (upTask && upTask.nameCovers) || [];
+  sel.innerHTML = ncs.length
+    ? ncs.map(nc => '<option value="'+nc.name+'">'+nc.name+'-'+appsText(nc.nameApps)+'</option>').join('')
+    : '<option value="">暂无关联剧名</option>';
   renderUpFiles();
   document.getElementById('upload-modal').classList.add('show');
 }
+function upName(){
+  const sel = document.getElementById('up-name');
+  return sel.value || '';
+}
 function renderUpFiles(){
   const tbody = document.getElementById('up-tbody');
-  if(!upFiles.length){
-    tbody.innerHTML = '<tr><td colspan="4"><div class="empty" style="padding:40px;">暂无数据 快去上传吧</div></td></tr>';
-    return;
-  }
-  tbody.innerHTML = upFiles.map((f,i) =>
+  tbody.innerHTML = upFiles.length ? upFiles.map((f, i) =>
     '<tr><td class="cell-title" style="text-align:left;">'+f.name+'</td><td>'+f.size+'</td>' +
-    '<td>'+(f.status==='已完成'?'<span class="tag tag-green">已完成</span>':'<span class="tag tag-blue">上传中</span>')+'</td>' +
+    '<td><div class="up-prog"><div class="up-bar"><i style="width:'+f.progress+'%"></i></div><span class="up-pct">'+f.progress+'%</span></div></td>' +
     '<td><span class="op-link danger" data-updel="'+i+'" style="margin:0;">删除</span></td></tr>'
-  ).join('');
+  ).join('') : '<tr><td colspan="4"><div class="empty" style="padding:36px;">暂无数据 快去上传吧</div></td></tr>';
+  renderUpTargets();
 }
-document.getElementById('up-add').addEventListener('click', () => {
+/* 替换目标：关联剧名下与上传图片同尺寸的海报 */
+function renderUpTargets(){
+  if(upMode !== 'replace') return;
+  const box = document.getElementById('up-rep-list');
+  const task = upTask, name = upName();
+  box.innerHTML = upFiles.length ? upFiles.map((f, i) => {
+    const list = task ? (task.posters || []).filter(p => !p.empty && p.size === f.dim && p.name === name) : [];
+    const opts = list.length
+      ? '<option value="">请选择</option>' + list.map(p =>
+          '<option value="'+p.id+'">'+[p.source || '-', p.fileSize || '-', p.updater || '-', p.finishTime || '-'].join('、')+'</option>').join('')
+      : '<option value="">该剧名下暂无可替换的'+f.dim+'海报</option>';
+    return '<div class="up-rep-row"><div class="fn">'+f.name+'</div><div class="tg">' +
+      '<select class="ant-input" data-rep-sel="'+i+'"'+(list.length ? '' : ' disabled')+'>'+opts+'</select></div></div>';
+  }).join('') : '<div class="up-rep-row"><div class="fn" style="color:var(--text-3);">-</div><div class="tg" style="padding:12px 12px 12px 0;font-size:13px;color:var(--text-3);">请先上传图片</div></div>';
+}
+let upTimer = null;
+function upAddDemoFiles(){
   if(upFiles.length >= 100){ toast('最多支持同时上传 100 个图片','warning'); return; }
-  const idx = upFiles.length;
-  upFiles.push({name:'blablabla'+(idx+1)+'_3比4.png', size:'1.2MB', status:'上传中'});
+  DEMO_UP_FILES.forEach(f => {
+    const dot = f.name.lastIndexOf('.');
+    const same = upFiles.filter(x => x.name.indexOf(f.name.slice(0, dot)) === 0).length;
+    upFiles.push({
+      name: same ? f.name.slice(0, dot) + '(' + same + ')' + f.name.slice(dot) : f.name,
+      size: f.size, dim: f.dim, progress: 0, done: false
+    });
+  });
   renderUpFiles();
-  setTimeout(() => {
-    if(upFiles[idx]){ upFiles[idx].status = '已完成'; renderUpFiles(); }
-  }, 800);
-});
+  if(upTimer) return;
+  upTimer = setInterval(() => {
+    const bars  = document.getElementById('up-tbody').querySelectorAll('.up-bar > i');
+    const pcts  = document.getElementById('up-tbody').querySelectorAll('.up-pct');
+    let running = false;
+    upFiles.forEach((f, i) => {
+      if(f.done) return;
+      running = true;
+      f.progress = Math.min(100, f.progress + 10 + Math.floor(Math.random() * 18));
+      if(f.progress >= 100){ f.progress = 100; f.done = true; }
+      if(bars[i]) bars[i].style.width = f.progress + '%';
+      if(pcts[i]) pcts[i].textContent = f.progress + '%';
+    });
+    if(!running){ clearInterval(upTimer); upTimer = null; }
+  }, 120);
+}
+document.getElementById('up-pick').addEventListener('click', upAddDemoFiles);
+document.getElementById('up-drop').addEventListener('click', upAddDemoFiles);
+document.getElementById('up-name').addEventListener('change', renderUpTargets);
 document.getElementById('up-confirm').addEventListener('click', () => {
+  if(!upFiles.length){ toast('请先选择本地图片','error'); return; }
+  if(!upName()){ toast('请选择关联剧名','error'); return; }
+  const pending = upFiles.filter(f => !f.done).length;
+  if(pending){ toast('还有 '+pending+' 张图片正在上传','warning'); return; }
+  if(upMode === 'replace'){
+    const bad = [...document.querySelectorAll('#up-rep-list [data-rep-sel]')].findIndex(s => !s.value);
+    if(bad >= 0){ toast('请选择第 '+(bad+1)+' 张图片的替换目标','error'); return; }
+  }
   document.getElementById('upload-modal').classList.remove('show');
-  toast('上传完成');
+  toast(upMode === 'replace' ? '替换完成' : '上传完成');
 });
 document.body.addEventListener('click', e => {
   const del = e.target.closest('[data-updel]');
@@ -1839,7 +1930,7 @@ document.body.addEventListener('click', e => {
     if(!ctx) return;
     const repType = rep.getAttribute('data-rep');
     if(repType === 'upload'){
-      openUploadModal('批量替换');
+      openUploadModal('批量替换海报', 'replace', posterTasks.find(x=>x.id===ctx.tid));
     }else if(repType === 'ai'){
       const task2 = posterTasks.find(x=>x.id===ctx.tid);
       const poster = task2 && task2.posters.find(p=>p.id===ctx.pid);
@@ -1861,7 +1952,10 @@ document.body.addEventListener('click', e => {
   else if(act === 'person'){ openPerson(id); }
   else if(act === 'edit'){ openPosterModal(task); }
   else if(act === 'batch'){ openBatchModal(task); }
-  else if(act === 'upload'){ openUploadModal(t.getAttribute('data-title') || '上传图片'); }
+  else if(act === 'upload'){
+    const ttl = t.getAttribute('data-title') || '批量上传海报';
+    openUploadModal(ttl.indexOf('替换') >= 0 ? '批量替换海报' : '批量上传海报', ttl.indexOf('替换') >= 0 ? 'replace' : 'upload', task);
+  }
   else if(act === 'replace'){ showReplaceMenu(e, t.getAttribute('data-tid'), t.getAttribute('data-pid')); }
   else if(act === 'transparent-title'){ openTransTitleModal(); }
   else if(act === 'rel-posters'){ openRelPostersModal(task); }
