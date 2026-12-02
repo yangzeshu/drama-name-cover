@@ -392,7 +392,7 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
 .search-item .ant-input{width:180px;}
 .search-ops{display:flex;gap:10px;margin-left:auto;}
 .table-head{display:flex;justify-content:flex-start;margin-bottom:12px;}
-.table.ae-table{table-layout:fixed;min-width:1094px;}
+.table.ae-table{table-layout:fixed;min-width:882px;}
 .table.ae-table th,.table.ae-table td{padding:10px 8px;}
 .rule-cols{display:flex;gap:44px;align-items:flex-start;}
 .rule-col-left{width:360px;flex:none;}
@@ -540,12 +540,6 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
       <div class="search-box">
         <div class="search-item"><label>规则ID</label><input class="ant-input" id="f-id" placeholder="请输入"></div>
         <div class="search-item"><label>规则名称</label><input class="ant-input" id="f-name" placeholder="请输入"></div>
-        <div class="search-item"><label>所属车间</label>
-          <select class="ant-input" id="f-ws"><option value="">全部</option><option>剧目管理</option></select>
-        </div>
-        <div class="search-item"><label>自动化类型</label>
-          <select class="ant-input" id="f-type"><option value="">全部</option><option>差异化剧名剧封</option></select>
-        </div>
         <div class="search-item"><label>规则状态</label>
           <select class="ant-input" id="f-status"><option value="">全部</option><option value="on">开启</option><option value="off">关闭</option></select>
         </div>
@@ -560,9 +554,7 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
         <table class="table ae-table">
           <thead><tr>
             <th style="width:90px;">ID</th>
-            <th style="width:212px;">规则名称</th>
-            <th style="width:92px;">所属车间</th>
-            <th style="width:120px;">自动化类型</th>
+            <th>规则名称</th>
             <th style="width:62px;">优先级</th>
             <th style="width:92px;">状态</th>
             <th style="width:74px;">更新人</th>
@@ -592,14 +584,6 @@ select.ant-input:disabled{color:var(--text-2);background:#f5f5f5;cursor:not-allo
             <label class="field-label"><span class="req">*</span>规则名称<span class="cnt" id="name-cnt">0 / 30</span></label>
             <input class="ant-input" id="rule-name" maxlength="30" placeholder="请输入规则名称">
             <div class="error">请输入规则名称</div>
-          </div>
-          <div class="form-item">
-            <label class="field-label"><span class="req">*</span>所属车间</label>
-            <select class="ant-input" id="rule-ws"><option>剧目管理</option></select>
-          </div>
-          <div class="form-item">
-            <label class="field-label"><span class="req">*</span>自动化类型</label>
-            <select class="ant-input" id="rule-type"><option>差异化剧名剧封</option></select>
           </div>
           <div class="form-item" id="fi-priority">
             <label class="field-label"><span class="req">*</span>策略优先级</label>
@@ -677,27 +661,27 @@ const FB_APPS = APPS.reduce((acc, a) => {
 }, []);
 
 let rules = [
-  {id:'AE10001', name:'主包+官网系差异化剧名剧封自动派单', ws:'剧目管理', type:'差异化剧名剧封', priority:1, on:true,
+  {id:'AE10001', name:'主包+官网系差异化剧名剧封自动派单', priority:1, on:true,
    conds:[{key:'series', vals:['B','N']}, {key:'srcLang', vals:['中文','英语']}, {key:'channel', vals:['IAP','官网']}],
    execs:[{langs:['英语','繁体中文','韩语'], scene:'主包/iap/iaa三套剧名剧封', fb:'ns_app'},
           {langs:['西班牙语','日语'], scene:'主包/iap/iaa小程序三套剧名剧封', fb:'TTViviShort'}],
    updater:'春明', createTime:'2026-10-20 10:12:34', updateTime:'2026-11-01 09:30:12'},
-  {id:'AE10002', name:'小程序系新剧差异化剧名剧封', ws:'剧目管理', type:'差异化剧名剧封', priority:2, on:true,
+  {id:'AE10002', name:'小程序系新剧差异化剧名剧封', priority:2, on:true,
    conds:[{key:'channel', vals:['小程序付费','小程序免费']}, {key:'product', vals:['小程序']}, {key:'dramaType', vals:['翻译']}],
    execs:[{langs:['简体中文','繁体中文','印尼语','泰语'], scene:'主包/iap/iaa小程序三套剧名剧封', fb:'TTAvoShort'}],
    updater:'李婉', createTime:'2026-10-18 15:40:08', updateTime:'2026-10-29 11:02:44'},
-  {id:'AE10003', name:'海外采买剧差异化剧名剧封', ws:'剧目管理', type:'差异化剧名剧封', priority:5, on:false,
+  {id:'AE10003', name:'海外采买剧差异化剧名剧封', priority:5, on:false,
    conds:[{key:'source', vals:['海外采买']}, {key:'kind', vals:['采买翻译剧','采买填库剧']}, {key:'langs', vals:['英语','西班牙语','阿拉伯语']}],
    execs:[{langs:['英语','西班牙语'], scene:'存量剧_iap/iaa剧名剧封差异化', fb:'OrcaShort'},
           {langs:['阿拉伯语'], scene:'不需差异化', fb:'iaa_h5'}],
    updater:'王强', createTime:'2026-10-12 09:05:51', updateTime:'2026-10-24 16:18:03'},
-  {id:'AE10004', name:'全端通用差异剧名剧封（兜底）', ws:'剧目管理', type:'差异化剧名剧封', priority:9, on:true,
+  {id:'AE10004', name:'全端通用差异剧名剧封（兜底）', priority:9, on:true,
    conds:[{key:'product', vals:['NS','FS','官网']}],
    execs:[{langs:['英语','繁体中文','韩语','西班牙语','日语','印尼语','泰语','葡萄牙语','简体中文'], scene:'全端通用剧名剧封+ns独家标', fb:'ns_app'}],
    updater:'春明', createTime:'2026-10-08 13:22:16', updateTime:'2026-10-08 13:22:16'},
 ];
 
-const filter = {id:'', name:'', ws:'', type:'', status:''};
+const filter = {id:'', name:'', status:''};
 
 function statusHtml(r){
   return '<span class="switch-wrap"><label class="switch"><input type="checkbox" data-act="toggle" data-id="'+r.id+'" '+(r.on?'checked':'')+'><span class="slider"></span></label>' +
@@ -707,8 +691,6 @@ function renderTable(){
   const list = rules.filter(r => {
     if(filter.id && r.id.toLowerCase().indexOf(filter.id.toLowerCase()) < 0) return false;
     if(filter.name && r.name.toLowerCase().indexOf(filter.name.toLowerCase()) < 0) return false;
-    if(filter.ws && r.ws !== filter.ws) return false;
-    if(filter.type && r.type !== filter.type) return false;
     if(filter.status === 'on' && !r.on) return false;
     if(filter.status === 'off' && r.on) return false;
     return true;
@@ -718,8 +700,6 @@ function renderTable(){
         '<tr>' +
           '<td>'+r.id+'</td>' +
           '<td class="cell-title" style="text-align:left;white-space:normal;">'+r.name+'</td>' +
-          '<td>'+r.ws+'</td>' +
-          '<td>'+r.type+'</td>' +
           '<td>'+r.priority+'</td>' +
           '<td>'+statusHtml(r)+'</td>' +
           '<td>'+r.updater+'</td>' +
@@ -727,7 +707,7 @@ function renderTable(){
           '<td style="color:var(--text-2);font-size:12.5px;">'+r.updateTime+'</td>' +
           '<td><span class="op-link" data-act="edit" data-id="'+r.id+'">编辑</span><span class="op-link danger" data-act="del" data-id="'+r.id+'">删除</span></td>' +
         '</tr>').join('')
-    : '<tr><td colspan="10"><div class="empty"><div class="empty-icon">📭</div><div>暂无规则</div></div></td></tr>';
+    : '<tr><td colspan="8"><div class="empty"><div class="empty-icon">📭</div><div>暂无规则</div></div></td></tr>';
   document.getElementById('ae-total').textContent = list.length;
 }
 function toast(msg, type){
@@ -892,8 +872,6 @@ function openRule(id){
   nameEl.value = r ? r.name : '';
   document.getElementById('name-cnt').textContent = nameEl.value.length + ' / 30';
   document.getElementById('fi-name').classList.remove('has-error');
-  document.getElementById('rule-ws').value = r ? r.ws : '剧目管理';
-  document.getElementById('rule-type').value = r ? r.type : '差异化剧名剧封';
   document.getElementById('rule-priority').value = r ? r.priority : '';
   document.getElementById('fi-priority').classList.remove('has-error');
   condState = r ? (r.conds || []).map(c => ({key:c.key, vals:(c.vals || []).slice()})) : [];
@@ -949,14 +927,14 @@ function saveRule(){
   const execs = execState.map(g => ({langs:g.langs.slice(), scene:g.scene, fb:g.fb}));
   if(editingId){
     const r = rules.find(x => x.id === editingId);
-    Object.assign(r, {name:name, ws:document.getElementById('rule-ws').value, type:document.getElementById('rule-type').value,
+    Object.assign(r, {name:name,
       priority:parseInt(priority, 10), conds:conds, execs:execs,
       updater:'春明', updateTime:nowStr()});
     toast('规则已保存');
   }else{
     const n = rules.reduce((a, r) => Math.max(a, parseInt(r.id.replace(/\D/g, ''), 10) || 0), 10000) + 1;
-    rules.unshift({id:'AE' + n, name:name, ws:document.getElementById('rule-ws').value,
-      type:document.getElementById('rule-type').value, priority:parseInt(priority, 10), on:true, conds:conds,
+    rules.unshift({id:'AE' + n, name:name,
+      priority:parseInt(priority, 10), on:true, conds:conds,
       execs:execs,
       updater:'春明', createTime:nowStr(), updateTime:nowStr()});
     toast('规则已创建');
@@ -1054,15 +1032,13 @@ document.getElementById('ae-body').addEventListener('change', e => {
 document.getElementById('btn-search').addEventListener('click', () => {
   filter.id = document.getElementById('f-id').value.trim();
   filter.name = document.getElementById('f-name').value.trim();
-  filter.ws = document.getElementById('f-ws').value;
-  filter.type = document.getElementById('f-type').value;
   filter.status = document.getElementById('f-status').value;
   renderTable();
   toast('查询完成');
 });
 document.getElementById('btn-reset').addEventListener('click', () => {
-  ['f-id','f-name','f-ws','f-type','f-status'].forEach(id => { document.getElementById(id).value = ''; });
-  filter.id = ''; filter.name = ''; filter.ws = ''; filter.type = ''; filter.status = '';
+  ['f-id','f-name','f-status'].forEach(id => { document.getElementById(id).value = ''; });
+  filter.id = ''; filter.name = ''; filter.status = '';
   renderTable();
   toast('已重置');
 });
